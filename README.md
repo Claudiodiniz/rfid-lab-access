@@ -1,4 +1,4 @@
-# 🔐 rfid-lab-access
+#  rfid-lab-access
 
 > Fechadura eletrônica com **dupla autorização RFID** para controle de acesso a laboratórios acadêmicos.
 
@@ -8,7 +8,7 @@ Protótipo desenvolvido para a disciplina de **Circuitos Digitais** da **UFMA**.
 
 ---
 
-## 📋 Sumário
+##  Sumário
 
 - [Como funciona](#-como-funciona)
 - [Lógica digital](#-lógica-digital)
@@ -22,7 +22,7 @@ Protótipo desenvolvido para a disciplina de **Circuitos Digitais** da **UFMA**.
 
 ---
 
-## ⚙️ Como funciona
+##  Como funciona
 
 O acesso só é liberado quando **as duas credenciais** são apresentadas dentro de uma janela de tempo:
 
@@ -53,7 +53,7 @@ stateDiagram-v2
 
 ---
 
-## 🔌 Lógica digital
+##  Lógica digital
 
 O ESP32 apenas informa os fatores **A** e **B** ao CI **74HC00**. Quem decide o estado dos LEDs é a lógica combinacional:
 
@@ -71,7 +71,7 @@ O ESP32 apenas informa os fatores **A** e **B** ao CI **74HC00**. Quem decide o 
 
 ---
 
-## 🧰 Componentes
+##  Componentes
 
 | Qtd | Componente | Função |
 |:---:|---|---|
@@ -88,7 +88,7 @@ O ESP32 apenas informa os fatores **A** e **B** ao CI **74HC00**. Quem decide o 
 
 ---
 
-## 🔗 Ligações
+##  Ligações
 
 ### MFRC522 → ESP32 (SPI)
 
@@ -103,7 +103,7 @@ O ESP32 apenas informa os fatores **A** e **B** ao CI **74HC00**. Quem decide o 
 | GND | `GND` |
 | IRQ | sem ligação |
 
-> ⚠️ Alimente o MFRC522 com **3,3 V**. 5 V pode danificar o módulo.
+>  Alimente o MFRC522 com **3,3 V**. 5 V pode danificar o módulo.
 
 ### 74HC00
 
@@ -125,11 +125,11 @@ O ESP32 apenas informa os fatores **A** e **B** ao CI **74HC00**. Quem decide o 
 | Buzzer ativo | `+` → `D2`, `−` → `GND` do ESP32 |
 | Servo SG90 | laranja (sinal) → `D25`, vermelho → **5 V da MB102**, marrom → `GND` |
 
-> ⚠️ O servo é alimentado pela fonte MB102 para não sobrecarregar o regulador do ESP32. O **GND precisa ser comum** entre a MB102 e o ESP32.
+>  O servo é alimentado pela fonte MB102 para não sobrecarregar o regulador do ESP32. O **GND precisa ser comum** entre a MB102 e o ESP32.
 
 ---
 
-## 📸 Fotos da montagem
+##  Fotos da montagem
 
 <table>
   <tr>
@@ -141,7 +141,7 @@ O ESP32 apenas informa os fatores **A** e **B** ao CI **74HC00**. Quem decide o 
 
 ---
 
-## ▶️ Como executar
+##  Como executar
 
 1. Instale a **Arduino IDE** e o suporte a placas **ESP32** (Espressif) pelo Gerenciador de Placas.
 2. Instale as bibliotecas pelo Gerenciador de Bibliotecas:
@@ -171,7 +171,7 @@ Pelo Monitor Serial é possível simular as leituras:
 
 ---
 
-## 🏷️ Cadastrando suas tags
+##  Cadastrando suas tags
 
 Os UIDs autorizados ficam no início do código:
 
@@ -188,7 +188,7 @@ Para usar as suas tags:
 
 ---
 
-## 🛠️ Ajustes
+##  Ajustes
 
 | Constante | Padrão | Descrição |
 |---|---|---|
@@ -199,7 +199,7 @@ Para usar as suas tags:
 
 ---
 
-## 🩺 Solução de problemas
+##  Solução de problemas
 
 | Sintoma | Causa provável |
 |---|---|
