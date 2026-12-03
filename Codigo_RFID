@@ -1,0 +1,158 @@
+/*
+  Fechadura RFID com dupla autorização: ESP32 + MFRC522 + 74HC00 (NAND) + servo SG90
+
+  Ligações:
+    MFRC522  SDA -> D5   SCK -> D18   MOSI -> D23   MISO -> D19
+             RST -> D13  3.3V -> 3V3  GND -> GND    (IRQ sem ligação)
+    74HC00   pino 1 <- D21 (A = cartão)     pino 2 <- D22 (B = chaveiro)
+             pino 3 = NAND(A,B) -> LED vermelho (travado) e pinos 4 e 5
+             pino 6 = A AND B   -> LED amarelo  (liberado)
+             pino 14 -> 3V3 | pino 7 -> GND | pinos 9, 10, 12, 13 -> GND
+    LEDs     perna curta -> resistor 330 ohm -> GND
+    Buzzer   + -> D2   - -> GND do ESP32   (buzzer ativo)
+    Servo    laranja -> D25   vermelho -> 5V da MB102   marrom -> GND (GND comum com o ESP32)
+
+  Bibliotecas: MFRC522 (GithubCommunity) e ESP32Servo (Kevin Harrington)
+  Placa: "ESP32 Dev Module"
+*/
+#include <SPI.h>
+#include <MFRC522.h>
+#include <ESP32Servo.h>
+
+// ---------- pinos ----------
+#define SS_PIN     5
+#define RST_PIN   13
+#define SCK_PIN   18
+#define MISO_PIN  19
+#define MOSI_PIN  23
+#define PINO_A    21   // cartão   -> 74HC00 pino 1
+#define PINO_B    22   // chaveiro -> 74HC00 pino 2
+#define BUZZER     2
+#define SERVO_PIN 25
+
+// ---------- ajustes ----------
+const int ANGULO_FECHADO = 0;
+const int ANGULO_ABERTO  = 90;
+const unsigned long TEMPO_ABERTA = 3000;   // trava aberta (ms)
+const unsigned long JANELA_MS    = 10000;  // tempo para passar a segunda tag (ms)
+
+// ---------- tags ----------
+const byte TAG_CARTAO[4]   = {0xB3, 0x6A, 0x4A, 0x11};
+const byte TAG_CHAVEIRO[4] = {0xA3, 0x72, 0x9B, 0x0D};
+
+MFRC522 rfid(SS_PIN, RST_PIN);
+Servo trava;
+
+bool fatorA = false;   // cartão lido
+bool fatorB = false;   // chaveiro lido
+unsigned long inicioJanela = 0;
+
+// ---------- buzzer ativo ----------
+void bip(int ms) { digitalWrite(BUZZER, HIGH); delay(ms); digitalWrite(BUZZER, LOW); }
+void somLido()     { bip(80); }
+void somLiberado() { bip(100); delay(100); bip(100); }
+void somNegado()   { bip(1000); }
+
+// ---------- servo: liga o sinal só para mover ----------
+void moverTrava(int angulo) {
+  trava.attach(SERVO_PIN, 500, 2400);
+  trava.write(angulo);
+  delay(500);
+  trava.detach();
+}
+
+// Manda A e B para a NAND. Os LEDs são acesos pelo 74HC00:
+//   vermelho = NAND(A,B)  (pino 3)   |   amarelo = NOT(NAND) = A AND B  (pino 6)
+void atualizarPortas() {
+  digitalWrite(PINO_A, fatorA ? HIGH : LOW);
+  digitalWrite(PINO_B, fatorB ? HIGH : LOW);
+  bool nand = !(fatorA && fatorB);
+  Serial.print("A = "); Serial.print(fatorA);
+  Serial.print(" | B = "); Serial.print(fatorB);
+  Serial.print(" | NAND (pino 3) = "); Serial.print(nand);
+  Serial.print(" | AND (pino 6) = "); Serial.println(!nand);
+}
+
+void zerar() {
+  fatorA = false;
+  fatorB = false;
+  atualizarPortas();
+}
+
+void liberar() {
+  Serial.println("DUPLA AUTORIZACAO: ACESSO LIBERADO");
+  somLiberado();
+  moverTrava(ANGULO_ABERTO);
+  delay(TEMPO_ABERTA);
+  moverTrava(ANGULO_FECHADO);
+  zerar();
+  Serial.println("Travado. Aproxime o cartao...");
+}
+
+void ativar(bool &fator, const char *nome) {
+  if (!fatorA && !fatorB) inicioJanela = millis();
+  fator = true;
+  Serial.print(nome); Serial.println(" aceito.");
+  somLido();
+  atualizarPortas();
+  if (fatorA && fatorB) liberar();
+  else Serial.println("Falta a outra tag (10 s)...");
+}
+
+bool mesmoUID(const byte tag[4]) {
+  return rfid.uid.size == 4 && memcmp(rfid.uid.uidByte, tag, 4) == 0;
+}
+
+void setup() {
+  Serial.begin(115200);
+  delay(200);
+  pinMode(PINO_A, OUTPUT);
+  pinMode(PINO_B, OUTPUT);
+  pinMode(BUZZER, OUTPUT);
+  digitalWrite(BUZZER, LOW);
+
+  SPI.begin(SCK_PIN, MISO_PIN, MOSI_PIN, SS_PIN);
+  rfid.PCD_Init();
+  rfid.PCD_SetAntennaGain(rfid.RxGain_max);
+  byte v = rfid.PCD_ReadRegister(MFRC522::VersionReg);
+  if (v == 0x00 || v == 0xFF) Serial.println("MFRC522 nao respondeu: confira SDA, SCK, MOSI, MISO, RST e 3.3V");
+  else { Serial.print("MFRC522 ok, versao 0x"); Serial.println(v, HEX); }
+
+  trava.setPeriodHertz(50);
+  moverTrava(ANGULO_FECHADO);
+  bip(150);                       // bipe ao ligar: buzzer ok
+  zerar();                        // A = B = 0: NAND = 1, vermelho aceso
+  Serial.println("Teste sem tags: 1 = cartao | 2 = chaveiro | 0 = zera");
+  Serial.println("Aproxime o cartao...");
+}
+
+void loop() {
+  if (Serial.available()) {
+    char c = Serial.read();
+    if (c == '1') ativar(fatorA, "Cartao (A)");
+    if (c == '2') ativar(fatorB, "Chaveiro (B)");
+    if (c == '0') zerar();
+  }
+
+  if ((fatorA || fatorB) && millis() - inicioJanela > JANELA_MS) {
+    Serial.println("Tempo esgotado: passe as duas tags de novo.");
+    somNegado();
+    zerar();
+  }
+
+  if (!rfid.PICC_IsNewCardPresent() || !rfid.PICC_ReadCardSerial()) return;
+
+  Serial.print("UID:");
+  for (byte i = 0; i < rfid.uid.size; i++) {
+    Serial.print(rfid.uid.uidByte[i] < 0x10 ? " 0" : " ");
+    Serial.print(rfid.uid.uidByte[i], HEX);
+  }
+  Serial.println();
+
+  if (mesmoUID(TAG_CARTAO))        ativar(fatorA, "Cartao (A)");
+  else if (mesmoUID(TAG_CHAVEIRO)) ativar(fatorB, "Chaveiro (B)");
+  else { Serial.println("ACESSO NEGADO (tag nao cadastrada)"); somNegado(); zerar(); }
+
+  rfid.PICC_HaltA();
+  rfid.PCD_StopCrypto1();
+}
