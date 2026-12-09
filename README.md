@@ -210,6 +210,6 @@ Para usar as suas tags:
 
 ---
 
-## 🎓 Contexto acadêmico
+##  Contexto acadêmico
 
 Projeto da disciplina de **Circuitos Digitais**, Universidade Federal do Maranhão (**UFMA**). Ele junta conceitos de **lógica combinacional** (portas NAND e AND), **comunicação SPI** e **sistemas embarcados**.
