@@ -6,19 +6,22 @@ Protótipo desenvolvido para a disciplina de **Circuitos Digitais** da **UFMA**.
 
 ![Visão geral do protótipo](imagens/visao-geral.png)
 
+**[Abrir a simulação 3D interativa](https://simulacao-rfid.vercel.app/)**
+
 ---
 
 ##  Sumário
 
-- [Como funciona](#-como-funciona)
-- [Lógica digital](#-lógica-digital)
-- [Componentes](#-componentes)
-- [Ligações](#-ligações)
-- [Fotos da montagem](#-fotos-da-montagem)
-- [Como executar](#-como-executar)
-- [Cadastrando suas tags](#-cadastrando-suas-tags)
-- [Ajustes](#️-ajustes)
-- [Solução de problemas](#-solução-de-problemas)
+- [Como funciona](#como-funciona)
+- [Lógica digital](#lógica-digital)
+- [Componentes](#componentes)
+- [Ligações](#ligações)
+- [Fotos da montagem](#fotos-da-montagem)
+- [Simulação 3D](#simulação-3d)
+- [Como executar](#como-executar)
+- [Cadastrando suas tags](#cadastrando-suas-tags)
+- [Ajustes](#ajustes)
+- [Solução de problemas](#solução-de-problemas)
 
 ---
 
@@ -138,6 +141,18 @@ O ESP32 apenas informa os fatores **A** e **B** ao CI **74HC00**. Quem decide o 
     <td align="center"><img src="imagens/montagem-vertical.png" width="260" alt="Montagem com servo"><br><sub>Protoboard, fonte MB102 e servo SG90</sub></td>
   </tr>
 </table>
+
+---
+
+##  Simulação 3D
+
+Uma simulação interativa da montagem roda direto no navegador, sem precisar do hardware:
+
+**https://simulacao-rfid.vercel.app/**
+
+Nela dá para passar o cartão e o chaveiro, ver as portas lógicas do 74HC00 mudando de estado, acompanhar a saída serial e ver o servo abrindo a trava.
+
+O código-fonte está em [`simulacao/index.html`](simulacao/index.html). É um arquivo único, sem nada para instalar: para rodar localmente, basta abrir no navegador.
 
 ---
 
